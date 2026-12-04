@@ -1,0 +1,403 @@
+/* ==========================================================================
+   styles.css — base stylesheet
+   Sections:
+     1. Design tokens (custom properties)
+     2. Modern reset
+     3. Base typography
+     4. Links, focus and interactive elements
+     5. Layout helpers
+     6. Accessibility utilities
+     7. Responsive structure (placeholders to extend)
+     8. User preference media queries
+   ========================================================================== */
+
+
+/* 1. DESIGN TOKENS
+   Change values here and they update everywhere they are used.
+   -------------------------------------------------------------------------- */
+:root {
+  /* Fonts: system fonts first (San Francisco on Mac, Segoe UI on Windows),
+     then widely installed fallbacks. No downloads needed. */
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+               Arial, "Noto Sans", sans-serif;
+  --font-heading: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue",
+                  Arial, sans-serif;
+
+  /* Colors. Text on background is about 13:1 contrast,
+     well above the WCAG 2.2 AA minimum of 4.5:1. */
+  --color-bg: #e8f3e4;          /* soft green page background */
+  --color-surface: #f6fbf4;     /* lighter green for cards/panels */
+  --color-text: #1c2b1e;        /* near-black with a green tint */
+  --color-heading: #14301b;
+  --color-muted: #3f5443;       /* secondary text, still > 7:1 on bg */
+  --color-link: #1a5c2e;
+  --color-link-hover: #0e3d1d;
+  --color-focus: #0b57d0;       /* high-visibility focus ring */
+  --color-border: #9cb89f;
+
+  /* Fluid type scale: clamp(minimum, preferred, maximum).
+     Sizes grow smoothly between small and large screens and use rem,
+     so they also respect the reader's browser font-size setting. */
+  --step--1: clamp(0.875rem, 0.85rem + 0.1vw, 0.95rem);
+  --step-0:  clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --step-1:  clamp(1.2rem, 1.1rem + 0.5vw, 1.4rem);
+  --step-2:  clamp(1.45rem, 1.25rem + 0.9vw, 1.8rem);
+  --step-3:  clamp(1.75rem, 1.45rem + 1.4vw, 2.3rem);
+  --step-4:  clamp(2.1rem, 1.65rem + 2vw, 3rem);
+
+  /* Spacing scale */
+  --space-xs: 0.25rem;
+  --space-s:  0.5rem;
+  --space-m:  1rem;
+  --space-l:  1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Layout */
+  --measure: 68ch;              /* comfortable line length for reading */
+  --content-max: 72rem;         /* max width of the page container */
+  --radius: 0.5rem;
+  --target-min: 2.75rem;        /* 44px touch target (WCAG 2.2 AAA; AA minimum is 24px) */
+}
+
+
+/* 2. MODERN RESET
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+p,
+h1, h2, h3, h4, h5, h6 {
+  overflow-wrap: break-word;
+}
+
+
+/* 3. BASE TYPOGRAPHY
+   -------------------------------------------------------------------------- */
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;             /* WCAG 1.4.12 text-spacing friendly */
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  color: var(--color-heading);
+  line-height: 1.2;
+  font-weight: 700;
+  text-wrap: balance;           /* evens out heading line breaks */
+}
+
+h1 { font-size: var(--step-4); }
+h2 { font-size: var(--step-3); }
+h3 { font-size: var(--step-2); }
+h4 { font-size: var(--step-1); }
+h5,
+h6 { font-size: var(--step-0); }
+
+p,
+li,
+dd,
+blockquote {
+  max-width: var(--measure);
+  text-wrap: pretty;            /* avoids single-word last lines */
+}
+
+/* Vertical rhythm: space between consecutive elements in a flow */
+.flow > * + * {
+  margin-top: var(--space-m);
+}
+
+.flow > * + :is(h2, h3, h4) {
+  margin-top: var(--space-xl);
+}
+
+small,
+.text-small {
+  font-size: var(--step--1);
+}
+
+.text-muted {
+  color: var(--color-muted);
+}
+
+
+/* 4. LINKS, FOCUS AND INTERACTIVE ELEMENTS
+   -------------------------------------------------------------------------- */
+a {
+  color: var(--color-link);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--color-link-hover);
+  text-decoration-thickness: 0.15em;
+}
+
+/* Visible keyboard focus on everything (WCAG 2.4.7 / 2.4.13).
+   :focus-visible shows the ring for keyboard users, not mouse clicks. */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Keep focused items from hiding under a future sticky header (WCAG 2.4.11) */
+html {
+  scroll-padding-top: var(--space-2xl);
+}
+
+/* Base button: extend with variants (.button--primary etc.) later */
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s);
+  min-height: var(--target-min);
+  min-width: var(--target-min);
+  padding: var(--space-s) var(--space-l);
+  border: 2px solid var(--color-link);
+  border-radius: var(--radius);
+  background-color: var(--color-link);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+  background-color: var(--color-link-hover);
+  border-color: var(--color-link-hover);
+  color: #ffffff;
+}
+
+button:active,
+.button:active {
+  transform: translateY(1px);
+}
+
+button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* 5. LAYOUT HELPERS
+   -------------------------------------------------------------------------- */
+
+/* Centered page container with side padding that scales with the screen */
+.container {
+  width: min(100% - 2 * clamp(1rem, 4vw, 2.5rem), var(--content-max));
+  margin-inline: auto;
+}
+
+/* Landmark regions: pair with <header>, <main>, <footer> in the HTML */
+.site-header,
+.site-footer {
+  padding-block: var(--space-l);
+}
+
+main {
+  padding-block: var(--space-xl);
+}
+
+/* Panel/card surface */
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-l);
+}
+
+/* Stack: vertical spacing between children */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+/* Cluster: horizontal items that wrap (nav links, button groups, tags) */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m);
+}
+
+/* Auto grid: as many columns as fit, each at least ~16rem wide.
+   Responsive without any media queries. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-l);
+}
+
+
+/* 6. ACCESSIBILITY UTILITIES
+   -------------------------------------------------------------------------- */
+
+/* Hide visually but keep available to screen readers */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* "Skip to main content" link: hidden until focused with the keyboard.
+   HTML: <a class="skip-link" href="#main">Skip to main content</a>
+         ...
+         <main id="main"> */
+.skip-link {
+  position: absolute;
+  top: var(--space-s);
+  left: var(--space-s);
+  z-index: 1000;
+  padding: var(--space-s) var(--space-m);
+  background-color: var(--color-text);
+  color: #ffffff;
+  border-radius: var(--radius);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+
+/* 7. RESPONSIVE STRUCTURE (placeholders to extend)
+   Mobile-first: base styles above are for small screens; each block below
+   adds changes for wider screens. Breakpoints are in em so they scale with
+   the user's font size (zooming text triggers the narrower layout).
+   -------------------------------------------------------------------------- */
+
+/* Small tablets and up (~640px) */
+@media (min-width: 40em) {
+  /* e.g. .site-header { display: flex; justify-content: space-between; } */
+}
+
+/* Tablets / small laptops and up (~960px) */
+@media (min-width: 60em) {
+  /* e.g. two-column layout:
+     .layout { display: grid; grid-template-columns: 16rem 1fr; gap: var(--space-xl); } */
+}
+
+/* Large screens (~1280px) */
+@media (min-width: 80em) {
+  /* e.g. :root { --content-max: 80rem; } */
+}
+
+/* Container queries: components that respond to the space they are placed
+   in rather than the whole window. Mark a parent as a container: */
+.component-container {
+  container-type: inline-size;
+}
+
+@container (min-width: 30rem) {
+  /* e.g. .card { display: grid; grid-template-columns: auto 1fr; } */
+}
+
+
+/* 8. USER PREFERENCE MEDIA QUERIES
+   -------------------------------------------------------------------------- */
+
+/* Respect "Reduce motion" (macOS: System Settings > Accessibility > Display) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Windows High Contrast / forced colors: keep buttons and focus visible */
+@media (forced-colors: active) {
+  button,
+  .button {
+    border: 2px solid ButtonText;
+  }
+
+  :focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* Dark mode placeholder: uncomment and adjust to support it later.
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #142018;
+    --color-surface: #1c2b21;
+    --color-text: #e3eee4;
+    --color-heading: #f1f8f1;
+    --color-muted: #b4c8b7;
+    --color-link: #8fd3a0;
+    --color-link-hover: #b8e6c3;
+    --color-border: #3d5a44;
+  }
+}
+*/
+
+/* Print: plain black on white, show link URLs */
+@media print {
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+  }
+}
