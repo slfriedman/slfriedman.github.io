@@ -1,9 +1,3 @@
 # slfriedman.github.io
-<!doctype html>
-<html lang="en-US">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Document title</title>
-  </head>
-</html>
+
+This is an example basic HTML site for use with the Emerging Tech Fellows.
